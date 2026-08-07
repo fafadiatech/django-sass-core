@@ -87,8 +87,28 @@ These can be added on top without modifying `django-saas-core`.
 
 ## Quick start
 
+Install directly from GitHub:
+
 ```bash
-pip install django-saas-core          # or: pip install -e .
+pip install git+https://github.com/fafadiatech/django-sass-core.git
+```
+
+Or pin to a specific tag or branch:
+
+```bash
+pip install git+https://github.com/fafadiatech/django-sass-core.git@main
+```
+
+To add it to your `requirements.txt`:
+
+```
+git+https://github.com/fafadiatech/django-sass-core.git@main
+```
+
+For local development, install in editable mode:
+
+```bash
+pip install -e .
 ```
 
 Add to `INSTALLED_APPS`:
