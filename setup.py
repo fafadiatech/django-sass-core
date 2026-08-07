@@ -7,11 +7,12 @@ setup(
     packages=find_packages(exclude=["config", "config.*"]),
     python_requires=">=3.10",
     install_requires=[
-        "Django>=4.2,<5.0",
+        "Django>=5.0",
     ],
     classifiers=[
         "Framework :: Django",
-        "Framework :: Django :: 4.2",
+        "Framework :: Django :: 5.0",
+        "Framework :: Django :: 5.2",
         "Programming Language :: Python :: 3",
     ],
 )
