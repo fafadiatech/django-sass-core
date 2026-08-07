@@ -1,0 +1,9 @@
+Account terminated — {{ account.display_name }}
+
+Hi,
+
+The account {{ account.display_name }} ({{ account.handle }}) has been terminated due to non-payment.
+
+If you believe this is an error or would like to reinstate your account, please contact support as soon as possible.
+
+— The Platform Team

@@ -1,0 +1,13 @@
+[OPERATOR] Termination notice — {{ account.display_name }}
+
+Platform Operator,
+
+The following account has been automatically terminated by the billing lifecycle runner:
+
+Account: {{ account.display_name }}
+Handle: {{ account.handle }}
+Contact: {{ account.contact_email }}
+
+Please review and take any necessary follow-up action.
+
+— Automated Billing Lifecycle

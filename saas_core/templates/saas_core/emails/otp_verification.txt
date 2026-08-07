@@ -1,0 +1,8 @@
+Your verification code
+
+Your one-time verification code is: {{ code }}
+
+This code expires in {{ expiry_minutes }} minutes.
+Do not share this code with anyone.
+
+— The Platform Team

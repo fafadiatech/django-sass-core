@@ -1,0 +1,10 @@
+Your trial has ended — {{ account.display_name }}
+
+Hi,
+
+The trial period for {{ account.display_name }} has now ended.
+
+Your data is safe and will remain available once you subscribe.
+Please choose a plan to restore access for your team.
+
+— The Platform Team

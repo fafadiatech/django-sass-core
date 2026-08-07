@@ -1,0 +1,9 @@
+Your subscription is expiring soon — {{ account.display_name }}
+
+Hi,
+
+Your subscription for {{ account.display_name }} expires on {{ account.period_end }}.
+
+Please renew before the expiry date to avoid any service interruption for your team.
+
+— The Platform Team

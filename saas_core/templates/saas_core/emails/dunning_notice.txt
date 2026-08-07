@@ -1,0 +1,10 @@
+Action required: payment overdue — {{ account.display_name }}
+
+Hi,
+
+The subscription for {{ account.display_name }} is overdue and your account has entered a final grace period.
+
+Please make payment immediately to avoid account termination.
+If you have already made payment, please contact support and we will resolve this quickly.
+
+— The Platform Team

@@ -1,0 +1,29 @@
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+
+exclude = [
+    "*/migrations/*",
+    ".venv",
+    "build",
+    "dist",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes (undefined names, unused imports, …)
+    "I",   # isort (import order)
+    "UP",  # pyupgrade (modernise syntax for py3.10+)
+    "DJ",  # flake8-django (Django-specific rules)
+]
+ignore = [
+    "E501",  # line-too-long — enforced by the formatter, not the linter
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["saas_core"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["DJ"]   # Django-specific rules don't apply to test helpers

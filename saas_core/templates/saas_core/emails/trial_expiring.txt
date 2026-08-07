@@ -1,0 +1,10 @@
+Your trial is expiring soon — {{ account.display_name }}
+
+Hi,
+
+Just a heads-up: the trial for {{ account.display_name }} ends on {{ account.trial_end }}.
+
+Subscribe before then to keep uninterrupted access to all your data and features.
+If you have any questions about plans or pricing, we're happy to help.
+
+— The Platform Team

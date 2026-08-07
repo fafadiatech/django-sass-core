@@ -1,0 +1,13 @@
+Subscription activated — {{ account.display_name }}
+
+Hi,
+
+Great news! The subscription for {{ account.display_name }} is now active.
+
+Plan: {{ account.plan.name }}
+Valid until: {{ account.period_end }}
+Seats: {{ account.seat_limit }}
+
+Thank you for subscribing. Your full team now has access.
+
+— The Platform Team

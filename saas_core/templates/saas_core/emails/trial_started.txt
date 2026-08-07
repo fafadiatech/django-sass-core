@@ -1,0 +1,10 @@
+Welcome to {{ account.display_name }} — your trial has started
+
+Hi,
+
+Your 14-day trial for {{ account.display_name }} is now active and runs until {{ account.trial_end }}.
+
+During your trial you have access to all features included in your plan.
+Explore freely, and reach out if you need any help getting started.
+
+— The Platform Team

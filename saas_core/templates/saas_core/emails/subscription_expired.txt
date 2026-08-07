@@ -1,0 +1,9 @@
+Your subscription has expired — {{ account.display_name }}
+
+Hi,
+
+The subscription for {{ account.display_name }} has expired.
+
+Your data is safe. Please renew your subscription to restore access for your team.
+
+— The Platform Team

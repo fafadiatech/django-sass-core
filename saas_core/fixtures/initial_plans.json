@@ -1,0 +1,68 @@
+[
+  {
+    "model": "saas_core.plan",
+    "pk": 1,
+    "fields": {
+      "name": "Starter Quarterly",
+      "tier": "starter",
+      "interval": "quarterly",
+      "price_per_seat": "49.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "saas_core.plan",
+    "pk": 2,
+    "fields": {
+      "name": "Starter Yearly",
+      "tier": "starter",
+      "interval": "yearly",
+      "price_per_seat": "39.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "saas_core.plan",
+    "pk": 3,
+    "fields": {
+      "name": "Growth Quarterly",
+      "tier": "growth",
+      "interval": "quarterly",
+      "price_per_seat": "89.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "saas_core.plan",
+    "pk": 4,
+    "fields": {
+      "name": "Growth Yearly",
+      "tier": "growth",
+      "interval": "yearly",
+      "price_per_seat": "69.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "saas_core.plan",
+    "pk": 5,
+    "fields": {
+      "name": "Enterprise Quarterly",
+      "tier": "enterprise",
+      "interval": "quarterly",
+      "price_per_seat": "149.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "saas_core.plan",
+    "pk": 6,
+    "fields": {
+      "name": "Enterprise Yearly",
+      "tier": "enterprise",
+      "interval": "yearly",
+      "price_per_seat": "119.00",
+      "is_active": true
+    }
+  }
+]
