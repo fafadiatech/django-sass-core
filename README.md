@@ -90,19 +90,19 @@ These can be added on top without modifying `django-saas-core`.
 Install directly from GitHub:
 
 ```bash
-pip install git+https://github.com/fafadiatech/django-sass-core.git
+pip install git+https://github.com/fafadiatech/django-saas-core.git
 ```
 
 Or pin to a specific tag or branch:
 
 ```bash
-pip install git+https://github.com/fafadiatech/django-sass-core.git@main
+pip install git+https://github.com/fafadiatech/django-saas-core.git@main
 ```
 
 To add it to your `requirements.txt`:
 
 ```
-git+https://github.com/fafadiatech/django-sass-core.git@main
+git+https://github.com/fafadiatech/django-saas-core.git@main
 ```
 
 For local development, install in editable mode:

@@ -24,7 +24,7 @@ flowchart LR
 ## Project layout
 
 ```
-django-sass-core/
+django-saas-core/
 ├── config/                              # Dev Django project
 │   ├── settings.py                      # SQLite + console email defaults
 │   ├── urls.py
