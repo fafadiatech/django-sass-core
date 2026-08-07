@@ -62,15 +62,17 @@ A customised Django admin gives your platform operators everything they need: cr
 
 ## Subscription lifecycle
 
+```mermaid
+flowchart LR
+    Signup --> Trial
+    Trial -->|paid| Active
+    Active -->|unpaid at expiry| WA[Waiting Activation]
+    WA -->|grace ends| Dunning
+    Dunning -->|final window| Terminated
+    WA -->|paid invoice| Active
+    Dunning -->|paid invoice| Active
+    Terminated -->|paid invoice| Active
 ```
-Signup → Trial → (paid) → Active → (unpaid at expiry) → Waiting Activation
-                                                              ↓ (grace ends)
-                                                           Dunning
-                                                              ↓ (final window)
-                                                          Terminated
-```
-
-At any point a paid invoice moves the account back to **Active**.
 
 ---
 
