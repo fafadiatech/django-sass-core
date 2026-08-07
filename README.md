@@ -2,7 +2,7 @@
 
 > Stop rebuilding billing logic for every project. Drop `django-saas-core` into your Django backend and start monetizing on day one.
 
-`django-saas-core` is a reusable Django app that gives your SaaS product a complete commercial foundation — tenant accounts, subscription plans, feature gating, billing lifecycle, and transactional emails — without you having to design any of it from scratch.
+`django-saas-core` is a reusable Django app that gives your SaaS product a complete commercial foundation — tenant accounts, subscription plans, feature gating, billing lifecycle, and transactional emails — without you having to design any of it from scratch. Works with standard Django views and Django REST Framework.
 
 ---
 
@@ -105,10 +105,17 @@ To add it to your `requirements.txt`:
 git+https://github.com/fafadiatech/django-saas-core.git@main
 ```
 
+If you are building a **Django REST Framework** API, install the optional DRF extras so that tenant context is resolved after DRF authenticates each request:
+
+```bash
+pip install "django-saas-core[drf]"
+```
+
 For local development, install in editable mode:
 
 ```bash
-pip install -e .
+pip install -e .            # standard Django views
+pip install -e ".[drf]"     # + DRF support
 ```
 
 Add to `INSTALLED_APPS`:

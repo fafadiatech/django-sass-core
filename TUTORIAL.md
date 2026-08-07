@@ -200,7 +200,44 @@ On every authenticated request the middleware sets two attributes:
 
 Flags are computed once here and reused by `require_feature`, `RequireFeatureMixin`, and any view that reads `request.saas_feature_flags` directly — no extra database queries.
 
-### 4b. Gate a view with a feature flag
+### 4b. Using Django REST Framework? Wrap your authentication class instead
+
+Django REST Framework authenticates at the *view* level (inside `APIView.initial()`), which runs **after** all middleware. This means `SaaSAccountMiddleware` cannot see DRF-authenticated users — its `request.user.is_authenticated` check returns `False` for token or JWT requests before the view has run.
+
+`django-saas-core` ships `SaaSAuthenticationMixin` to fix this. Install the optional DRF extras first:
+
+```bash
+pip install django-saas-core[drf]
+```
+
+Then wrap your existing DRF authentication class:
+
+```python
+# yourproject/authentication.py
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from saas_core.authentication import SaaSAuthenticationMixin
+
+class SaaSJWTAuthentication(SaaSAuthenticationMixin, JWTAuthentication):
+    pass
+```
+
+Register it in `settings.py`:
+
+```python
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "yourproject.authentication.SaaSJWTAuthentication",
+    ],
+}
+```
+
+The mixin calls the real backend's `authenticate()` method and, on success, attaches `request.saas_account` and `request.saas_feature_flags` to the request — exactly what the middleware would have set. All feature-gating helpers work identically in both DRF and standard Django views.
+
+The mixin works with any DRF authentication backend — `TokenAuthentication`, `SessionAuthentication`, `BasicAuthentication`, or custom backends — just swap the base class.
+
+> **Keep the middleware too.** If your project serves both standard Django views (session auth) and DRF API views (token/JWT auth), keep `SaaSAccountMiddleware` in `MIDDLEWARE` for the former and use `SaaSAuthenticationMixin` for the latter. They set the same attributes and do not conflict.
+
+### 4c. Gate a view with a feature flag
 
 **Function-based views** — use the `require_feature` decorator:
 
@@ -246,7 +283,7 @@ class ReportView(RequireFeatureMixin, DetailView):
 
 In all cases, if either condition fails the user gets a 403. Django staff (platform operators) bypass the check entirely.
 
-### 4c. Read flags and limits manually
+### 4d. Read flags and limits manually
 
 Because the middleware already resolved flags, you can read them straight off the request:
 
@@ -277,7 +314,7 @@ def project_list(request):
     ...
 ```
 
-### 4d. Isolating product model data with TenantModel
+### 4e. Isolating product model data with TenantModel
 
 Every product model that belongs to a tenant needs a `ForeignKey` to `SaaSAccount`
 and must scope all queries to that account. `django-saas-core` ships `TenantModel`,
@@ -546,7 +583,7 @@ Here is the full happy-path sequence end-to-end:
 5. Product app calls: create_tenant(handle, display_name, email, password)
    → SaaSAccount (TRIAL), Membership (ADMIN), start_trial() called
    → Console prints "Trial started" email
-6. User logs in; middleware sets request.saas_account
+6. User logs in; middleware (or SaaSAuthenticationMixin for DRF) sets request.saas_account
 7. @require_feature("time_tracking") on view → passes (trial, flag on)
 8. User picks Growth Yearly plan
 9. Product app calls: create_subscription_invoice(account, plan, seats=10)

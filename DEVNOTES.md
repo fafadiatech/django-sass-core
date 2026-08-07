@@ -31,6 +31,7 @@ django-saas-core/
 │   └── wsgi.py
 ├── saas_core/                           # Installable app
 │   ├── apps.py
+│   ├── authentication.py                # SaaSAuthenticationMixin — DRF integration (optional)
 │   ├── constants.py                     # Lifecycle knobs (settings-overridable)
 │   ├── entitlements.py                  # PUBLIC API for product apps
 │   ├── lifecycle.py                     # BillingManager — state-machine
@@ -474,6 +475,70 @@ The middleware sets two attributes on every authenticated request:
 | `request.saas_feature_flags` | `dict[str, bool]` | Full flag map, computed once per request |
 
 `_check_feature_access` (used by both `require_feature` and `RequireFeatureMixin`) reads `request.saas_feature_flags` directly when present, avoiding a second database query per gated view.
+
+---
+
+## `authentication.py` — DRF integration
+
+**Why the middleware alone is not enough for DRF**
+
+Django REST Framework authenticates at the *view* level — inside `APIView.initial()` — which runs after all middleware.  When `SaaSAccountMiddleware.__call__` executes, DRF-authenticated requests (JWT, token, etc.) have not been authenticated yet, so `request.user.is_authenticated` is `False` and `saas_account` is never resolved.
+
+**Solution: `SaaSAuthenticationMixin`**
+
+`saas_core.authentication` ships a mixin that wraps any DRF authentication class and attaches the tenant context immediately after DRF confirms the user's identity.
+
+```python
+# yourproject/authentication.py
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from saas_core.authentication import SaaSAuthenticationMixin
+
+class SaaSJWTAuthentication(SaaSAuthenticationMixin, JWTAuthentication):
+    pass
+```
+
+```python
+# settings.py
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "yourproject.authentication.SaaSJWTAuthentication",
+    ],
+}
+```
+
+The mixin overrides `authenticate(request)`, calls `super().authenticate()` (the real backend), and on success resolves `saas_account` and `saas_feature_flags` onto `request._request` (the underlying Django request object).  All existing entitlement helpers (`require_feature`, `RequireFeatureMixin`, direct `request.saas_account` reads) work unchanged.
+
+**Multiple authentication backends**
+
+Wrap each backend you use:
+
+```python
+from rest_framework.authentication import TokenAuthentication, SessionAuthentication
+from saas_core.authentication import SaaSAuthenticationMixin
+
+class SaaSTokenAuthentication(SaaSAuthenticationMixin, TokenAuthentication):
+    pass
+
+class SaaSSessionAuthentication(SaaSAuthenticationMixin, SessionAuthentication):
+    pass
+```
+
+**Installation**
+
+`djangorestframework` is an optional dependency.  Install it alongside `django-saas-core`:
+
+```bash
+pip install django-saas-core[drf]
+```
+
+Or pin it manually in `requirements.txt`:
+
+```
+django-saas-core
+djangorestframework>=3.14
+```
+
+Importing `saas_core.authentication` without `djangorestframework` installed raises an `ImportError` with an actionable message.
 
 ---
 

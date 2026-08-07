@@ -9,6 +9,9 @@ setup(
     install_requires=[
         "Django>=5.0",
     ],
+    extras_require={
+        "drf": ["djangorestframework>=3.14"],
+    },
     classifiers=[
         "Framework :: Django",
         "Framework :: Django :: 5.0",
