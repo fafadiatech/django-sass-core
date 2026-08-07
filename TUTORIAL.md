@@ -200,42 +200,63 @@ On every authenticated request the middleware sets two attributes:
 
 Flags are computed once here and reused by `require_feature`, `RequireFeatureMixin`, and any view that reads `request.saas_feature_flags` directly — no extra database queries.
 
-### 4b. Using Django REST Framework? Wrap your authentication class instead
+### 4b. Using Django REST Framework?
 
 Django REST Framework authenticates at the *view* level (inside `APIView.initial()`), which runs **after** all middleware. This means `SaaSAccountMiddleware` cannot see DRF-authenticated users — its `request.user.is_authenticated` check returns `False` for token or JWT requests before the view has run.
 
-`django-saas-core` ships `SaaSAuthenticationMixin` to fix this. Install the optional DRF extras first:
+`django-saas-core` ships ready-to-use authentication classes that fix this. Install the optional extras first:
 
 ```bash
-pip install django-saas-core[drf]
+pip install django-saas-core[drf]   # token / session / basic
+pip install django-saas-core[jwt]   # JWT support (includes drf)
 ```
 
-Then wrap your existing DRF authentication class:
+Then point `DEFAULT_AUTHENTICATION_CLASSES` at the class matching your backend — **no extra file needed**:
 
 ```python
-# yourproject/authentication.py
-from rest_framework_simplejwt.authentication import JWTAuthentication
-from saas_core.authentication import SaaSAuthenticationMixin
+# settings.py
 
-class SaaSJWTAuthentication(SaaSAuthenticationMixin, JWTAuthentication):
-    pass
-```
-
-Register it in `settings.py`:
-
-```python
+# Token authentication
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "yourproject.authentication.SaaSJWTAuthentication",
+        "saas_core.authentication.SaaSTokenAuthentication",
+    ],
+}
+
+# Session authentication
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "saas_core.authentication.SaaSSessionAuthentication",
+    ],
+}
+
+# JWT authentication (requires django-saas-core[jwt])
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "saas_core.authentication.SaaSJWTAuthentication",
     ],
 }
 ```
 
-The mixin calls the real backend's `authenticate()` method and, on success, attaches `request.saas_account` and `request.saas_feature_flags` to the request — exactly what the middleware would have set. All feature-gating helpers work identically in both DRF and standard Django views.
+Each class calls the real backend's `authenticate()` method and, on success, attaches `request.saas_account` and `request.saas_feature_flags` to the request — exactly what the middleware would have set. All feature-gating helpers work identically in both DRF and standard Django views.
 
-The mixin works with any DRF authentication backend — `TokenAuthentication`, `SessionAuthentication`, `BasicAuthentication`, or custom backends — just swap the base class.
+**Custom or third-party backends?** Use `make_saas_auth_class` to wrap any DRF backend in one line, directly in `settings.py`:
 
-> **Keep the middleware too.** If your project serves both standard Django views (session auth) and DRF API views (token/JWT auth), keep `SaaSAccountMiddleware` in `MIDDLEWARE` for the former and use `SaaSAuthenticationMixin` for the latter. They set the same attributes and do not conflict.
+```python
+# settings.py
+from knox.auth import TokenAuthentication as KnoxAuth
+from saas_core.authentication import make_saas_auth_class
+
+SaaSKnoxAuthentication = make_saas_auth_class(KnoxAuth)
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [SaaSKnoxAuthentication],
+}
+```
+
+> **Keep the middleware too.** If your project serves both standard Django views (session auth) and DRF API views (token/JWT auth), keep `SaaSAccountMiddleware` in `MIDDLEWARE` for the former and use the pre-built classes for the latter. They set the same attributes and do not conflict.
+
+> **Migrating from an earlier setup?** If you previously created `yourproject/authentication.py` with `SaaSAuthenticationMixin`, it continues to work unchanged. You can optionally delete that file and point `settings.py` at the library class directly.
 
 ### 4c. Gate a view with a feature flag
 

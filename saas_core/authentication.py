@@ -7,32 +7,55 @@ Django REST Framework authenticates at the *view* level (inside
 ``request.user.is_authenticated`` check will return False for token/JWT
 requests.
 
-This module provides ``SaaSAuthenticationMixin``, a drop-in mixin that wraps
-any DRF authentication class and attaches the same ``saas_account`` and
-``saas_feature_flags`` attributes that the middleware would have set — but at
-the correct moment, immediately after DRF confirms the user's identity.
+This module provides ready-to-use authentication classes that wrap common DRF
+backends and attach the same ``saas_account`` and ``saas_feature_flags``
+attributes that the middleware would have set — but at the correct moment,
+immediately after DRF confirms the user's identity.
 
-Usage
------
-Wrap your existing DRF authentication class::
+Quick start
+-----------
+Point ``DEFAULT_AUTHENTICATION_CLASSES`` at the class matching your backend —
+no extra file needed::
 
-    # project/authentication.py
+    # settings.py
+    REST_FRAMEWORK = {
+        "DEFAULT_AUTHENTICATION_CLASSES": [
+            "saas_core.authentication.SaaSTokenAuthentication",   # DRF token
+            # "saas_core.authentication.SaaSSessionAuthentication",  # session
+            # "saas_core.authentication.SaaSJWTAuthentication",      # JWT
+        ],
+    }
+
+Install the matching extras::
+
+    pip install django-saas-core[drf]   # token / session / basic
+    pip install django-saas-core[jwt]   # JWT (includes drf)
+
+Custom or third-party backends
+-------------------------------
+Use ``make_saas_auth_class`` to wrap any DRF backend in one line::
+
+    # settings.py
+    from knox.auth import TokenAuthentication as KnoxAuth
+    from saas_core.authentication import make_saas_auth_class
+
+    SaaSKnoxAuthentication = make_saas_auth_class(KnoxAuth)
+
+    REST_FRAMEWORK = {
+        "DEFAULT_AUTHENTICATION_CLASSES": [SaaSKnoxAuthentication],
+    }
+
+Advanced: manual mixin
+-----------------------
+If you prefer to compose explicitly, ``SaaSAuthenticationMixin`` is still
+available for any DRF backend::
+
+    # yourproject/authentication.py
     from rest_framework_simplejwt.authentication import JWTAuthentication
     from saas_core.authentication import SaaSAuthenticationMixin
 
     class SaaSJWTAuthentication(SaaSAuthenticationMixin, JWTAuthentication):
         pass
-
-Then register it in settings.py::
-
-    REST_FRAMEWORK = {
-        "DEFAULT_AUTHENTICATION_CLASSES": [
-            "project.authentication.SaaSJWTAuthentication",
-        ],
-    }
-
-The mixin works with any DRF authentication backend — TokenAuthentication,
-SessionAuthentication, BasicAuthentication, custom backends, etc.
 
 Requires
 --------
@@ -40,8 +63,22 @@ Requires
 ``django-saas-core`` (install via ``pip install django-saas-core[drf]``).
 """
 
+__all__ = [
+    "SaaSAuthenticationMixin",
+    "SaaSTokenAuthentication",
+    "SaaSSessionAuthentication",
+    "SaaSBasicAuthentication",
+    "SaaSJWTAuthentication",
+    "make_saas_auth_class",
+]
+
 try:
-    from rest_framework.authentication import BaseAuthentication  # noqa: F401
+    from rest_framework.authentication import (
+        BaseAuthentication,  # noqa: F401
+        BasicAuthentication,
+        SessionAuthentication,
+        TokenAuthentication,
+    )
 except ImportError as exc:  # pragma: no cover
     raise ImportError(
         "saas_core.authentication requires djangorestframework. "
@@ -83,3 +120,95 @@ class SaaSAuthenticationMixin:
             )
 
         return result
+
+
+# ---------------------------------------------------------------------------
+# Pre-built classes for the three core DRF authentication backends
+# (require pip install django-saas-core[drf])
+# ---------------------------------------------------------------------------
+
+class SaaSTokenAuthentication(SaaSAuthenticationMixin, TokenAuthentication):
+    """Drop-in replacement for TokenAuthentication with SaaS tenant context."""
+
+
+class SaaSSessionAuthentication(SaaSAuthenticationMixin, SessionAuthentication):
+    """Drop-in replacement for SessionAuthentication with SaaS tenant context."""
+
+
+class SaaSBasicAuthentication(SaaSAuthenticationMixin, BasicAuthentication):
+    """Drop-in replacement for BasicAuthentication with SaaS tenant context."""
+
+
+# ---------------------------------------------------------------------------
+# JWT — separate optional dependency (pip install django-saas-core[jwt])
+# ---------------------------------------------------------------------------
+
+try:
+    from rest_framework_simplejwt.authentication import (
+        JWTAuthentication as _JWTAuthentication,
+    )
+
+    class SaaSJWTAuthentication(SaaSAuthenticationMixin, _JWTAuthentication):
+        """
+        Drop-in replacement for JWTAuthentication with SaaS tenant context.
+
+        Requires: pip install django-saas-core[jwt]
+        """
+
+except ImportError:
+    class SaaSJWTAuthentication:  # type: ignore[no-redef]
+        """
+        Stub — djangorestframework-simplejwt is not installed.
+
+        Install it with: pip install django-saas-core[jwt]
+        """
+
+        def __init__(self, *args, **kwargs):
+            raise ImportError(
+                "SaaSJWTAuthentication requires djangorestframework-simplejwt. "
+                "Install it with: pip install django-saas-core[jwt]"
+            )
+
+
+# ---------------------------------------------------------------------------
+# Factory for custom / third-party backends
+# ---------------------------------------------------------------------------
+
+def make_saas_auth_class(backend):
+    """
+    Return a new SaaS-aware authentication class wrapping *backend*.
+
+    *backend* may be:
+
+    - A DRF authentication class (e.g. ``JWTAuthentication``)
+    - A dotted import path string (e.g.
+      ``"rest_framework.authentication.TokenAuthentication"``)
+
+    The returned class inherits from ``SaaSAuthenticationMixin`` and *backend*,
+    equivalent to::
+
+        class SaaSMyBackend(SaaSAuthenticationMixin, MyBackend):
+            pass
+
+    Usage::
+
+        from knox.auth import TokenAuthentication as KnoxAuth
+        from saas_core.authentication import make_saas_auth_class
+
+        SaaSKnoxAuthentication = make_saas_auth_class(KnoxAuth)
+
+        REST_FRAMEWORK = {
+            "DEFAULT_AUTHENTICATION_CLASSES": [SaaSKnoxAuthentication],
+        }
+
+    Note: assign the result to a module-level name before passing it to DRF —
+    DRF expects a class object or a dotted import string, not a factory call.
+    """
+    if isinstance(backend, str):
+        from django.utils.module_loading import import_string
+        backend = import_string(backend)
+    return type(
+        f"SaaS{backend.__name__}",
+        (SaaSAuthenticationMixin, backend),
+        {"__module__": __name__},
+    )

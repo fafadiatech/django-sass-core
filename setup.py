@@ -11,6 +11,7 @@ setup(
     ],
     extras_require={
         "drf": ["djangorestframework>=3.14"],
+        "jwt": ["djangorestframework>=3.14", "djangorestframework-simplejwt>=5.0"],
     },
     classifiers=[
         "Framework :: Django",
