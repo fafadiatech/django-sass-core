@@ -2,8 +2,22 @@ from django.contrib import admin, messages
 
 from saas_core.lifecycle import BillingManager
 from saas_core.models.billing import Invoice, SubscriptionLog
+from saas_core.models.plan import Plan
 
 _billing = BillingManager()
+
+
+class InvoicePlanTierFilter(admin.SimpleListFilter):
+    title = "plan tier"
+    parameter_name = "plan_tier"
+
+    def lookups(self, request, model_admin):
+        return Plan.Tier.choices
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(plan__tier=self.value())
+        return queryset
 
 
 @admin.register(Invoice)
@@ -21,7 +35,7 @@ class InvoiceAdmin(admin.ModelAdmin):
         "created_at",
         "paid_at",
     ]
-    list_filter = ["status", "interval", "plan__tier"]
+    list_filter = ["status", "interval", InvoicePlanTierFilter]
     search_fields = ["account__handle"]
     readonly_fields = ["created_at", "paid_at", "amount", "tax_amount", "total_amount"]
     actions = ["mark_as_paid"]

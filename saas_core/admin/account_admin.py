@@ -2,6 +2,20 @@ from django.contrib import admin
 
 from saas_core.models.account import AccountAddon, SaaSAccount
 from saas_core.models.membership import Membership
+from saas_core.models.plan import Plan
+
+
+class PlanTierFilter(admin.SimpleListFilter):
+    title = "plan tier"
+    parameter_name = "plan_tier"
+
+    def lookups(self, request, model_admin):
+        return Plan.Tier.choices
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(plan__tier=self.value())
+        return queryset
 
 
 class MembershipInline(admin.TabularInline):
@@ -31,7 +45,7 @@ class SaaSAccountAdmin(admin.ModelAdmin):
         "period_end",
         "created_at",
     ]
-    list_filter = ["status", "plan__tier"]
+    list_filter = ["status", PlanTierFilter]
     search_fields = ["handle", "display_name", "contact_email"]
     readonly_fields = ["created_at", "seats_in_use_display"]
     inlines = [MembershipInline, AccountAddonInline]
