@@ -1,5 +1,10 @@
 # django-saas-core
 
+<p align="center">
+  <img src="logo.png" alt="django-saas-core" />
+</p>
+
+
 > Stop rebuilding billing logic for every project. Drop `django-saas-core` into your Django backend and start monetizing on day one.
 
 `django-saas-core` is a reusable Django app that gives your SaaS product a complete commercial foundation — tenant accounts, subscription plans, feature gating, billing lifecycle, and transactional emails — without you having to design any of it from scratch. Works with standard Django views and Django REST Framework.
